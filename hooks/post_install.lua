@@ -13,12 +13,15 @@ function PLUGIN:PostInstall(ctx)
         -- `path`. Move the unpacked installer to a temporary directory, then
         -- run it to install into `path`.
         local installer = "Contents/MacOS/vulkansdk-macOS-" .. version
-
-        -- Starting with 1.4.363.0, kosmickrisp is no longer an optional
-        -- component, so it must not be requested explicitly.
         local components = "com.lunarg.vulkan.core"
+
+        -- KosmicKrisp changed from optional to required in 1.4.363.0
         if require("vulkan").compare_versions(version, "1.4.363.0") < 0 then
             components = components .. " com.lunarg.vulkan.kosmic"
+        end
+        -- MoltenVK changed from required to optional in 1.4.370.0
+        if require("vulkan").compare_versions(version, "1.4.370.0") >= 0 then
+            components = components .. " com.lunarg.vulkan.moltenvk"
         end
 
         local result = os.execute(
